@@ -195,7 +195,7 @@ See the [shared baseline protocol and artifact mapping](NATIVE_BASELINES.md).
 
 ### Native continuation
 
-A 6,000-step continuation requires a completed base checkpoint with dataset metadata matching the current run. Legacy parents with missing or different dataset identity are rejected; train a new base checkpoint with the same data configuration as described above. If an extracted parent from `models-baseline-parents.zip` carries matching identity, it may also be used:
+A 6,000-step continuation requires a completed base checkpoint with dataset metadata matching the current run. The five historical parents in `models-baseline-parents.zip` lack these fields and are rejected for new continuation. Train a new base checkpoint with the same data configuration and pass it using `--parent-checkpoint`, as shown above. The command below assumes `parent.path` and `parent.actual_sha256` have instead been updated to a compatible checkpoint:
 
 ```bash
 python src/scripts/training.py train --data-config local-configs/dataset.json --runs runs/experiments --family native --backbone B0
