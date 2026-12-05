@@ -38,7 +38,7 @@ def model_spec(family, backbone, variant=None, rho=None, queries=None):
         if any(value is not None for value in (variant, rho, queries)):
             raise ValueError('Main/native do not accept --variant, --rho or --queries')
     elif family == 'ablation':
-        if variant not in ('NO_LOCAL', 'NO_DESTYLE', 'NO_SAM') or rho is not None or queries is not None:
+        if variant not in ('NO_LOCAL', 'NO_DESTYLE', 'NO_SAM', 'NO_CROSS_VIEW_MEAN_CONSISTENCY', 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE', 'NO_BRANCH_MEAN_DISAGREEMENT') or rho is not None or queries is not None:
             raise ValueError('Ablation requires exactly one --variant and no sensitivity options')
         resolved_variant = variant
         task = f'{backbone}__{variant}'
@@ -99,8 +99,11 @@ def validate_checkpoint_metadata(checkpoint, spec):
     if (not isinstance(checkpoint, dict) or checkpoint.get('backbone') != spec['backbone']
             or not isinstance(checkpoint.get('model'), dict)):
         raise ValueError('Unexpected checkpoint structure/backbone')
-    if spec['family'] == 'ablation' and checkpoint.get('variant') != spec['variant']:
-        raise ValueError('Checkpoint ablation variant mismatch')
+    if spec['family'] == 'ablation':
+        readout_variants = ('NO_CROSS_VIEW_MEAN_CONSISTENCY', 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE', 'NO_BRANCH_MEAN_DISAGREEMENT')
+        checkpoint_variant = checkpoint.get('variant')
+        if checkpoint_variant != spec['variant'] and not (checkpoint_variant is None and spec['variant'] in readout_variants):
+            raise ValueError('Checkpoint ablation variant mismatch')
     if spec['family'] == 'sensitivity':
         # The two delivered exporters use task/rho and task_id/sam_rho respectively.
         tasks = [checkpoint[key] for key in ('task', 'task_id') if key in checkpoint]
@@ -135,7 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--family', choices=['main', 'ablation', 'sensitivity', 'native'], default='main')
     parser.add_argument('--backbone', choices=['B0', 'B3', 'ConvNeXtTiny', 'ResNet50', 'SwinTiny'], required=True)
-    parser.add_argument('--variant', choices=['NO_LOCAL', 'NO_DESTYLE', 'NO_SAM'])
+    parser.add_argument('--variant', choices=['NO_LOCAL', 'NO_DESTYLE', 'NO_SAM', 'NO_CROSS_VIEW_MEAN_CONSISTENCY', 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE', 'NO_BRANCH_MEAN_DISAGREEMENT'])
     sensitivity = parser.add_mutually_exclusive_group()
     sensitivity.add_argument('--rho', type=float, choices=[.00625, .0125, .05, .1])
     sensitivity.add_argument('--queries', type=int, choices=[2, 4, 8, 10])
