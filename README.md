@@ -31,7 +31,7 @@ All experiments cover the five backbones. The default is `K=6, rho=0.025`.
 
 ## Quick start
 
-The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). Its [manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest.json) records the source commit and SHA-256 hashes of model weights, referral policies, saved predictions, and supplementary files.
+The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). Its [corrected manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.json) records the original artifact source commit, the current tag commit, and SHA-256 hashes of released assets. Verify it with [manifest-corrected.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.sha256). The original manifest is retained as a historical record; its tag-source field predates the tag move.
 
 Download the [source code (ZIP)](https://github.com/9999993/SPOD-DR/archive/refs/heads/main.zip) and run the commands below from the extracted directory.
 
