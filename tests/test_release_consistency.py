@@ -32,15 +32,22 @@ class ReleaseConsistencyTests(unittest.TestCase):
     def test_model_index_and_policies(self):
         models = rows(ROOT / 'checkpoints/models.csv')
         self.assertEqual(Counter(r['family'] for r in models),
-                         {'main': 5, 'native': 5, 'ablation': 15, 'sensitivity': 40})
+                         {'main': 5, 'native': 5, 'ablation': 30, 'sensitivity': 40})
         for field in ('artifact_id', 'weight_file', 'policy_file'):
             self.assertEqual(len({r[field] for r in models}), len(models), field)
         for row in models:
             with self.subTest(artifact=row['artifact_id']):
-                config = (native_settings(row['backbone']) if row['family'] == 'native' else
-                          json.loads(registered_file(row['config_file']).read_text(encoding='utf-8')))
+                if row['family'] == 'native':
+                    config = native_settings(row['backbone'])
+                elif row['family'] == 'ablation' and not row['config_file']:
+                    settings = [r for r in rows(ROOT / 'results/readout_settings.csv') if r['id'] == row['artifact_id'].split('/', 1)[1]]
+                    self.assertEqual(len(settings), 1)
+                    self.assertEqual(settings[0]['variant'], row['variant'])
+                    config = settings[0]
+                else:
+                    config = json.loads(registered_file(row['config_file']).read_text(encoding='utf-8'))
                 if row['family'] == 'native': self.assertEqual(row['config_file'], '')
-                policy_bytes = registered_file(row['policy_file']).read_bytes()
+                policy_bytes = (json.loads((ROOT / 'checkpoints/readout_policies.json').read_text(encoding='utf-8'))[row['artifact_id']].encode('utf-8') if row['family'] == 'ablation' and not row['config_file'] else registered_file(row['policy_file']).read_bytes())
                 policy = json.loads(policy_bytes)
                 self.assertEqual(config['backbone'], row['backbone'])
                 self.assertEqual(hashlib.sha256(policy_bytes).hexdigest(), row['policy_sha256'])
