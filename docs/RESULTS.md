@@ -2,7 +2,7 @@
 
 Results across DDR, IDRiD, and MESSIDOR-2. [Back to the repository](../README.md).
 
-QWK measures ordinal grading agreement; AUROC measures referral discrimination. FPR is the false-positive rate among reference grades 0–1; FNR is the false-negative rate among reference grades 2–4. Rates are percentages and rate differences are percentage points (pp).
+QWK measures ordinal grading agreement; AUROC measures referral discrimination. FPR is the false-positive rate among reference grades 0–1; FNR is the false-negative rate among reference grades 2–4. Rate fields in the model-linked result tables use the 0–1 scale; rate differences labeled `pp` use percentage points. The source workbook tables use percentages for rates.
 
 The [numerical workbook](assets/spod-dr/manuscript-tables.xlsx) includes the five-backbone means and paired intervals. See the tables below for the model-linked results, component ablations, sensitivity analyses, referral errors, training records, and confidence intervals.
 
@@ -24,7 +24,7 @@ python src/scripts/release_predict.py --family ablation --backbone B0 --variant 
 
 [Forward comparison](../results/readout_forward_equivalence.csv) records all 15 selected checkpoints. The original and released inference paths used the same preprocessed input and checkpoint on CPU, with strict state loading, evaluation mode and phase 0. Absolute tolerances were 1e-6 for log probabilities and referral log-odds and 1e-7 for probabilities.
 
-In the result table, `delta_qwk_vs_full` and `delta_auroc_vs_full` are the configuration minus the same-backbone FULL model; `delta_fpr_pp_vs_full` and `delta_fnr_pp_vs_full` use the same direction in percentage points. The readout comparison subtracts the Gaussian readout setting from the softmax-average setting. `grading_nll` and `grading_brier` are five-class grading metrics; `grading_ece_15bin` uses maximum class confidence and 15 equal-width bins. The existing `brier` and `ece` fields report binary referral metrics.
+In the result table, `delta_qwk_vs_full` and `delta_auroc_vs_full` are the configuration minus the same-backbone FULL model; `delta_fpr_pp_vs_full` and `delta_fnr_pp_vs_full` use the same direction in percentage points. The readout comparison subtracts the Gaussian readout setting from the softmax-average setting. `grading_nll` and `grading_brier` are five-class grading metrics; `grading_ece_15bin` uses maximum class confidence and 15 equal-width bins. The readout comparison's `delta_nll`, `delta_brier`, and `delta_ece` use these grading metrics. The existing `nll` field is five-class grading NLL; `brier` and `ece` report binary referral metrics.
 
 
 ## Result tables

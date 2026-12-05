@@ -93,7 +93,7 @@ python src/scripts/release_predict.py --family native --backbone ResNet50 --inpu
 
 ## Data preparation
 
-All 65 models share the CSV membership tables in [data/manifests/common/](../data/manifests/common/). [model_splits.csv](../data/manifests/model_splits.csv) maps artifact IDs to these tables, with paths relative to `data/manifests/`.
+All 80 models share the CSV membership tables in [data/manifests/common/](../data/manifests/common/). [model_splits.csv](../data/manifests/model_splits.csv) maps artifact IDs to these tables, with paths relative to `data/manifests/`.
 
 | Role | Images | Source or purpose |
 |---|---:|---|
