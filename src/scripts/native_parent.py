@@ -1,4 +1,4 @@
-"""Validate parent checkpoint format, identity, and available dataset fields."""
+"""Validate parent checkpoint format, identity, and dataset fields."""
 from collections.abc import Mapping
 import os
 import hashlib
@@ -59,10 +59,10 @@ def validate_parent(checkpoint, parent, backbone, current_identity):
     if 'global_step' in parent and checkpoint.get('global_step') != parent['global_step']:
         raise ValueError('Native continuation requires a completed 15001-step base checkpoint')
     keys = ('data_protocol', 'data_contract_sha256')
-    present = [key in checkpoint for key in keys]
-    if not any(present):
-        return
-    if not all(present):
-        raise ValueError('Native parent dataset metadata is incomplete')
+    if not all(isinstance(checkpoint.get(key), str) and checkpoint[key].strip() for key in keys):
+        raise ValueError('Native parent dataset metadata is incomplete; train a new base checkpoint with the current data')
+    if not isinstance(current_identity, Mapping) or not all(
+            isinstance(current_identity.get(key), str) and current_identity[key].strip() for key in keys):
+        raise ValueError('Current dataset metadata is incomplete')
     if any(checkpoint[key] != current_identity[key] for key in keys):
         raise ValueError('Native parent dataset metadata differs from this run')
