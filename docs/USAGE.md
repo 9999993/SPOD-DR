@@ -70,7 +70,7 @@ if not records:
 
 ### Model selection and prediction
 
-Backbone identifiers are `B0`, `B3`, `ConvNeXtTiny`, `ResNet50`, and `SwinTiny`. Experiment settings are in `configs/<family>/`; inference selects weights and their fixed POLICY through [models.csv](../checkpoints/models.csv).
+Backbone identifiers are `B0`, `B3`, `ConvNeXtTiny`, `ResNet50`, and `SwinTiny`. Main, ablation and sensitivity settings are in `configs/<family>/`; native training settings are built into the code; inference selects weights and their fixed POLICY through [models.csv](../checkpoints/models.csv).
 
 | Family | Additional options | Coverage |
 |---|---|---|
