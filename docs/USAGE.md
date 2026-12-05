@@ -38,7 +38,7 @@ Create a CSV with `image_path,cache_path` columns. Use a new cache directory and
 python data/preprocessing/generic/scripts/build_diabetic_retinopathy_fundus_cache.py --index-files local-data/image_cache_map.csv --input-size 512 --normalization imagenet --num-workers 1 --report-path local-data/cache_report.json
 ```
 
-The pipeline converts to RGB, takes an integer-centered square crop, resizes with bicubic interpolation, divides by 255, applies ImageNet mean/std normalization, and converts to CHW. Existing caches are reused only when their stored dtype is float32, their shape is `(3, input_size, input_size)`, and all values are finite; other caches are rebuilt from the source images. Use a new directory when changing preprocessing. The current dependency pins include a maintained Pillow release. The original dependency pins are preserved at the v1.0.0 source tag. The DeepDRiD-specific builder is `data/preprocessing/deepdrid/build_deepdrid_512_cache.py`.
+The pipeline converts to RGB, takes an integer-centered square crop, resizes with bicubic interpolation, divides by 255, applies ImageNet mean/std normalization, and converts to CHW. Existing caches are reused only when their stored dtype is float32, their shape is `(3, input_size, input_size)`, and all values are finite; other caches are rebuilt from the source images. Use a new directory when changing preprocessing. The current dependency pins include a maintained Pillow release. The published model artifacts were produced from the original release source commit; see the release provenance notes. The DeepDRiD-specific builder is `data/preprocessing/deepdrid/build_deepdrid_512_cache.py`.
 
 ### Build the inference manifest
 
@@ -195,7 +195,7 @@ See the [shared baseline protocol and artifact mapping](NATIVE_BASELINES.md).
 
 ### Native continuation
 
-Extract the `checkpoints/` directory from `models-baseline-parents.zip` into the repository root. Each `checkpoints/native_parents/<backbone>/stage_15001.pt` initializes a 6,000-step continuation:
+A 6,000-step continuation requires a completed base checkpoint with dataset metadata matching the current run. Legacy parents with missing or different dataset identity are rejected; train a new base checkpoint with the same data configuration as described above. If an extracted parent from `models-baseline-parents.zip` carries matching identity, it may also be used:
 
 ```bash
 python src/scripts/training.py train --data-config local-configs/dataset.json --runs runs/experiments --family native --backbone B0
