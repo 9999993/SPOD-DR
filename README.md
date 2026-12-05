@@ -31,7 +31,7 @@ All experiments cover the five backbones. The default is `K=6, rho=0.025`.
 
 ## Quick start
 
-The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). Its [corrected manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.json) records the original artifact source commit, the current tag commit, and SHA-256 hashes of released assets. Verify it with [manifest-corrected.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.sha256). The original manifest is retained as a historical record; its tag-source field predates the tag move.
+The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). Its [corrected manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.json) records the original artifact source commit, the current tag commit, and SHA-256 hashes of released assets. Verify it with [manifest-corrected.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.sha256).
 
 Download the [source code (ZIP)](https://github.com/9999993/SPOD-DR/archive/refs/heads/main.zip) and run the commands below from the extracted directory.
 
@@ -61,8 +61,8 @@ Use `--device cpu` for CPU inference. Select the released model directly with `-
 | [models-ablation.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-ablation.zip) | 15 ablation models and their policies |
 | [models-sensitivity-k.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-k.zip) | 20 query-count sensitivity models across all five backbones, with policies |
 | [models-sensitivity-rho.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-rho.zip) | 20 rho sensitivity models across all five backbones, with policies |
-| [models-baseline.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline.zip) | 5 standard classifier baselines and policies; see [configuration provenance](docs/NATIVE_BASELINES.md#historical-configuration-provenance) |
-| [models-baseline-parents.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline-parents.zip) | 5 historical parent checkpoints; lack dataset identity and cannot be used for new continuation |
+| [models-baseline.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline.zip) | 5 standard classifier baselines and policies; see [baseline documentation](docs/NATIVE_BASELINES.md) |
+| [models-baseline-parents.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline-parents.zip) | 5 historical parent checkpoints; see the training guide for new continuation |
 
 The [model index](checkpoints/models.csv) maps each final weight to its POLICY and results; native training settings are built into the code. To build a parent checkpoint, use the [baseline base-training entry](docs/USAGE.md#classifier-baseline-training) with [public initialization](docs/USAGE.md#public-initialization).
 
