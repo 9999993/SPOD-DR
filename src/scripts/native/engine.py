@@ -8,6 +8,7 @@ sys.path.insert(0, str(WORK / 'scripts/main'))
 import runtime as old
 import b0 as old_b0
 from native_parent import parent_path, check_parent_hash, validate_parent, configured_parent
+from native_settings import native_settings, native_settings_sha256
 import numpy as np
 import torch
 from torch import nn
@@ -24,7 +25,7 @@ read, write, sha, now, append, csvwrite = old.read, old.write, old.sha, old.now,
 
 
 def config(b):
-    current = read(CODE.parents[2] / 'configs' / 'native' / (b + '.json'))
+    current = native_settings(b)
     return configured_parent(current, read(ROOT / 'EXECUTION_CONTRACT.json'), b)
 
 
@@ -126,7 +127,7 @@ def snapshot(b, m, optimizer, pos, phase, counts):
     return {**old.checkpoint_identity(ROOT), 'version': config(b)['version'], 'backbone': b, 'model': m.state_dict(),
             'optimizer': optimizer.state_dict(), 'rng': P4._rng_state(), 'O_step': pos,
             'global_step': 15001 + pos, 'phase': phase, 'counts': dict(counts),
-            'config_sha256': sha(CODE.parents[2] / 'configs' / 'native' / (b + '.json')),
+            'config_sha256': native_settings_sha256(b),
             'engine_sha256': sha(__file__), 'worker_sha256': sha(CODE / 'worker.py'),
             'parent_sha256': config(b)['parent']['actual_sha256'],
             'sampler': {'seed': 12101, 'next_zero_index': pos, 'size': old.training_size(ROOT)}}
@@ -138,7 +139,7 @@ def load_model(b, path=None):
     if not target.is_file():
         raise FileNotFoundError(
             f'{b}: checkpoint file not found: {target}. '
-            'For a native parent, set parent.path in its native configuration; see docs/USAGE.md#native-continuation.')
+            'For a native parent, pass --parent-checkpoint; see docs/USAGE.md#native-continuation.')
     if path is None:
         check_parent_hash(parent, sha(target))
     ck = torch.load(target, map_location='cpu', weights_only=False)

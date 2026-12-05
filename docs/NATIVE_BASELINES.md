@@ -7,9 +7,9 @@ The documented protocol uses TRAIN for parameter updates, DEV for checkpoint sel
 The documented schedule comprises 15,001 base-training updates followed by 1,500 classifier-head adaptation and 4,500 joint-training updates. Each backbone has a designated base checkpoint, selected continuation checkpoint, and fixed referral policy. See [native_baseline_lineage.csv](native_baseline_lineage.csv) for the artifact records. The selected step is 21,001 for B0 and 18,001 for the other four backbones.
 
 ## Historical configuration provenance
-Each of the five released baseline checkpoints contains a `config_sha256` value that differs from the SHA-256 of its corresponding published `configs/native/<backbone>.json` file. The published files in the original release source commit and current branch have the same hashes. No exact matching file was found among files up to 5 MB in either source tree. Without the original files, these differences cannot be classified as formatting-only or as changes to training settings. The public configuration is therefore not independently verified as the exact configuration associated with each historical checkpoint.
+Each historical baseline checkpoint records a configuration digest that differs from the previously supplied training settings. Those standalone files have been removed; their settings are now built into the current training code. The exact historical settings have not been recovered. The hashes below preserve the comparison and do not prove why the values differ.
 
-| Backbone | SHA-256 recorded in checkpoint | SHA-256 of published native configuration |
+| Backbone | SHA-256 recorded in checkpoint | SHA-256 of previously supplied file |
 |---|---|---|
 | B0 | `c7bca1683e26fd1e1eec4616f7cec60bfef593770df08bd7d4844e8078100aa6` | `2f3ac44003eaa659452b42c01113ff4984d76688d793f7c4c70067b978342b4a` |
 | B3 | `97c64c3ce741306f83e8700df77388bf4a91e243b6f050c93573477b57ac80d2` | `b1a47d1908f5f45039bb25b7503efa693b3d1058c974870e605e0092e6d5b920` |

@@ -4,6 +4,7 @@ import re
 from pathlib import Path, PurePosixPath
 from data_protocol import read, sha
 from native_parent import parent_path, check_parent_hash, describe_parent
+from native_settings import native_settings
 
 PACKAGE = Path(__file__).resolve().parents[2]
 VENDOR = PACKAGE / 'src/scripts/main/vendor'
@@ -90,10 +91,10 @@ def inspect_resources(package=PACKAGE, initialization_dir=None, backbone=None, f
         for b in selected:
             try:
                 parent = (describe_parent(parent_checkpoint, b) if parent_checkpoint is not None
-                          else read(package / 'configs/native' / f'{b}.json')['parent'])
+                          else native_settings(b)['parent'])
                 path = parent_path(parent, vendor / 'assets', package)
                 if not path.is_file():
-                    issues.append(f'{b}: native parent missing: {path}; see configs/native/{b}.json')
+                    issues.append(f'{b}: native parent missing: {path}; pass --parent-checkpoint')
                     status = 'missing'
                 else:
                     check_parent_hash(parent, sha(path)); status = 'hash_matches'

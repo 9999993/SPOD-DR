@@ -13,6 +13,7 @@ BACKBONES = ('B0','B3','ConvNeXtTiny','SwinTiny','ResNet50')
 VARIANTS = ('NO_DESTYLE','NO_LOCAL','NO_SAM')
 from training_resources import resolve_initialization, inspect_resources, require_resources
 from native_parent import describe_parent
+from native_settings import native_settings_sha256
 
 
 def task_plan(family, backbone, variant, rho, queries):
@@ -53,7 +54,7 @@ def bind_task(root, plan, config):
     source_root=Path(__file__).resolve().parent
     source_hashes={str(p.relative_to(source_root)):sha(p) for p in sorted(source_root.rglob('*.py'))}
     code_sha256=hashlib.sha256(json.dumps(source_hashes,sort_keys=True).encode()).hexdigest()
-    identity={'protocol':PROTOCOL, **plan, 'code_sha256':code_sha256, 'config_sha256':sha(config),
+    identity={'protocol':PROTOCOL, **plan, 'code_sha256':code_sha256, 'config_sha256':native_settings_sha256(plan['backbone']) if plan['family']=='native' else sha(config),
               'data_contract_sha256':sha(root/'SPLIT_RECORD.json')}
     p=root/'EXECUTION_CONTRACT.json'
     if p.exists():
@@ -145,7 +146,7 @@ def main(argv=None):
     package=Path(__file__).resolve().parents[2]
     initialize_metadata(root,package,args.initialization_dir)
     config_name=plan['task'] if args.family in ('ablation','sensitivity') else args.backbone
-    config=(package/'configs/native_base.json' if args.family=='native_base'
+    config=(None if args.family=='native' else package/'configs/native_base.json' if args.family=='native_base'
             else package/'configs'/plan['module_dir']/f'{config_name}.json')
     bind_task(root,plan,config)
     os.environ.update(plan['env']);os.environ['SPOD_RUN_DIR']=str(root)

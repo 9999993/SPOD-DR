@@ -32,6 +32,10 @@ class TrainingResourceTests(unittest.TestCase):
         for name in ('common.py', 'assets.py', 'models.py', 'parent_models.py', 'training.py',
                      'parent_training.py', 'numerics.py', 'objectives.py', 'parent_objectives.py'):
             self.put(self.vendor / 'code' / name, b'# synthetic module\n')
+        mock = patch('training_resources.native_settings', side_effect=lambda b: {'parent': {
+            'path': f'checkpoints/native_parents/{b}/stage_15001.pt', 'actual_sha256': self.digest}})
+        mock.start()
+        self.addCleanup(mock.stop)
         for b in BACKBONES:
             self.put(self.package / f'checkpoints/native_parents/{b}/stage_15001.pt', self.payload)
             self.put_json(self.package / f'configs/native/{b}.json', {'parent': {

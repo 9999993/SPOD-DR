@@ -32,7 +32,7 @@ def train(b):
     if (root / 'latest.pt').exists():
         ck = torch.load(root / 'latest.pt', map_location='cpu', weights_only=False)
         old.validate_checkpoint(ck, ROOT)
-        assert ck['config_sha256'] == sha(CODE.parents[2] / 'configs' / 'native' / (b + '.json'))
+        assert ck['config_sha256'] == native_settings_sha256(b)
         assert ck['engine_sha256'] == sha(CODE / 'engine.py')
         assert ck['worker_sha256'] == sha(__file__)
         if ck['parent_sha256'] != config(b)['parent']['actual_sha256']:
@@ -62,7 +62,7 @@ def train(b):
             **old.checkpoint_identity(ROOT), 'version': config(b)['version'], 'model': m.state_dict(), 'backbone': b,
             'O_step': pos, 'global_step': 15001 + pos, 'phase': phase,
             'parent_sha256': config(b)['parent']['actual_sha256'],
-            'config_sha256': sha(CODE.parents[2] / 'configs' / 'native' / (b + '.json'))}
+            'config_sha256': native_settings_sha256(b)}
         P4._atomic_torch_save(ck, root / name)
 
     try:

@@ -8,6 +8,9 @@ import json
 from collections import Counter
 from pathlib import Path
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/scripts'))
+from native_settings import native_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ('TRAIN', 'DEV', 'CAL', 'DDR', 'IDRiD', 'MESSIDOR-2')
@@ -34,7 +37,9 @@ class ReleaseConsistencyTests(unittest.TestCase):
             self.assertEqual(len({r[field] for r in models}), len(models), field)
         for row in models:
             with self.subTest(artifact=row['artifact_id']):
-                config = json.loads(registered_file(row['config_file']).read_text(encoding='utf-8'))
+                config = (native_settings(row['backbone']) if row['family'] == 'native' else
+                          json.loads(registered_file(row['config_file']).read_text(encoding='utf-8')))
+                if row['family'] == 'native': self.assertEqual(row['config_file'], '')
                 policy_bytes = registered_file(row['policy_file']).read_bytes()
                 policy = json.loads(policy_bytes)
                 self.assertEqual(config['backbone'], row['backbone'])

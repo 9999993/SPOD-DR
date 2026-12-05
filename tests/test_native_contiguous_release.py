@@ -5,6 +5,9 @@ import json
 import types
 import unittest
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src/scripts'))
+from native_settings import native_settings
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +35,7 @@ class NativeContiguousTests(unittest.TestCase):
 
     def test_config_scope(self):
         for backbone, prefix in [('B0', 'features.8.'), ('B3', 'blocks.6.')]:
-            config = json.loads((ROOT / f'configs/native/{backbone}.json').read_text())
+            config = native_settings(backbone)
             self.assertTrue(any(p.startswith(prefix) for p in config['suffix_parameters']))
             self.assertEqual(config['version'], 'NATIVE_CONTIGUOUS_SUFFIX_CORRECTION')
 
