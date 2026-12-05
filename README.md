@@ -4,7 +4,7 @@
 
 SPOD-DR combines local and global severity distributions for five-grade diabetic retinopathy classification and referral.
 
-[Quick start](#quick-start) · [Models](#model-downloads) · [Usage and training](docs/USAGE.md) · [Results and figures](docs/RESULTS.md)
+[Quick start](#quick-start) · [Models](#model-downloads) · [Usage and training](docs/USAGE.md) · [Results and figures](docs/RESULTS.md) · [Model card](docs/MODEL_CARD.md)
 
 ## Method overview
 
