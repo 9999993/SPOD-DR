@@ -1,1 +1,12 @@
-
+name: Inspect native configuration references
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find references
+        run: |
+          rg -n "configs/native|config_file|configs.*native|native.*config" src/scripts tests docs README.md checkpoints/models.csv --glob '!src/scripts/main/vendor/**' || true
