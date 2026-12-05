@@ -1,82 +1,10 @@
 # Experimental results
 
-Results across DDR, IDRiD, and MESSIDOR-2, with vector figures and aggregate source tables. [Back to the repository](../README.md).
-
-## Reading the figures
+Results across DDR, IDRiD, and MESSIDOR-2. [Back to the repository](../README.md).
 
 QWK measures ordinal grading agreement; AUROC measures referral discrimination. FPR is the false-positive rate among reference grades 0–1; FNR is the false-negative rate among reference grades 2–4. Rates are percentages and rate differences are percentage points (pp).
 
-Figure labels use B0/B3 for EfficientNet-B0/B3, ConvNeXt for ConvNeXt-Tiny, and Swin for Swin-Tiny.
-
-## Manuscript Figure 2
-
-[Figure 2. Lesion overlap in DDR fundus photographs (PDF)](assets/spod-dr/figure-2.pdf). In each example, the baseline misclassified the image and SPOD-DR assigned the reference grade. The heading gives the reference grade, and each panel shows the model’s prediction. Lesion annotations are from DDR. White marks annotated lesion pixels in the top 10% of Grad-CAM responses for the reference grade within the visible fundus. Red marks annotated lesion pixels outside that region.
-
-## Main results
-
-![Heatmap of SPOD-DR minus same-backbone baseline for QWK, AUROC, false-referral rate, and missed-referral rate](assets/spod-dr/experiments/main-results.png)
-
-Each entry is SPOD-DR minus its same-backbone baseline (manuscript Tables 3 and 4). Blue indicates a favorable change. Brown indicates an unfavorable change. Color intensity is scaled within each metric. The paired intervals are available in the source table below.
-
-[Vector figure](assets/spod-dr/experiments/main-results.svg) · [Main values, Tables 3 and 4](assets/spod-dr/experiment-data/main.csv) · [Absolute results and 95% CIs](assets/spod-dr/experiment-data/absolute_metrics_ci.csv) · [Paired differences and 95% CIs](assets/spod-dr/experiment-data/paired-differences.csv)
-
-## Ablation studies
-
-[Complete five-backbone ablation table](assets/spod-dr/experiment-data/ablation.csv)
-
-FULL, NO_DESTYLE, NO_LOCAL, and NO_SAM cover five backbones and three cohorts (60 rows). Each configuration has its own selected checkpoint and CAL threshold. NO_LOCAL removes the local branch, its auxiliary supervision, and local–global fusion.
-
-## Referral errors by reference grade (Table 6)
-
-[All five grades (CSV)](assets/spod-dr/experiment-data/referral-errors-by-grade.csv) · [Numerical workbook, including five-backbone means and paired intervals](assets/spod-dr/manuscript-tables.xlsx)
-
-Rows give false positives for reference grades 0 and 1 and false negatives for grades 2–4. Percentages use the number of images of the corresponding reference grade. On MESSIDOR-2, all five backbones produced fewer false positives in both grades 0 and 1. On DDR, all five missed fewer grade 4 images, but had more false positives in grade 1.
-
-### Missed referrals (grades 2–4)
-
-![Horizontal dumbbell plots compare baseline open circles and SPOD-DR filled squares for grades 2, 3, and 4 in each cohort](assets/spod-dr/experiments/grade_comparison.png)
-
-Baseline is an open circle; SPOD-DR is a filled square. Leftward shifts mean fewer missed referrals. All grades share a horizontal scale within each cohort; scales differ between cohorts. Denominators for grades 2/3/4 are 4,477/236/913 (DDR), 32/19/13 (IDRiD), and 347/75/35 (MESSIDOR-2). PDR misses decreased across all five backbones on DDR; on MESSIDOR-2, they increased from 0/35 to 1/35 for EfficientNet-B0 and ResNet-50.
-
-[Vector figure](assets/spod-dr/experiments/grade_comparison.svg) · [Missed referrals by grade](assets/spod-dr/experiment-data/grade-counts.csv)
-
-## SAM perturbation radius
-
-![False-referral and missed-referral rates across five SAM radius settings for five backbones and three datasets](assets/spod-dr/experiments/rho_response.png)
-
-Rho is the SAM training perturbation radius. Five backbones are shown with K fixed at 6. The horizontal axis uses a log2 scale; the dashed line marks the default rho of 0.025. Lines connect the point estimates for each configuration.
-
-[Vector figure](assets/spod-dr/experiments/rho_response.svg) · [Results by SAM radius](assets/spod-dr/experiment-data/sensitivity-rho.csv)
-
-## Query-count trade-offs
-
-Each point is a K setting at rho = 0.025. The axes show FPR and FNR; lower is better on both. Labels give K, and filled symbols mark K = 6.
-
-### DDR
-
-![DDR false-referral versus missed-referral rates for K of 2, 4, 6, 8, and 10 across five backbones](assets/spod-dr/experiments/K_DDR.png)
-
-[Vector figure](assets/spod-dr/experiments/K_DDR.svg)
-
-### IDRiD
-
-![IDRiD false-referral and missed-referral rates across query counts and backbones](assets/spod-dr/experiments/K_IDRiD.png)
-
-[Vector figure](assets/spod-dr/experiments/K_IDRiD.svg)
-
-### MESSIDOR-2
-
-![MESSIDOR-2 false-referral versus missed-referral rates showing the trade-offs across query counts and backbones](assets/spod-dr/experiments/K_MESSIDOR-2.png)
-
-[Vector figure](assets/spod-dr/experiments/K_MESSIDOR-2.svg) · [Results by query count](assets/spod-dr/experiment-data/sensitivity-k.csv)
-
-## Training curves
-
-![Unsmoothed training-batch losses for five backbones, with phase boundaries and the selected B3 checkpoint marked; loss ranges differ between panels](assets/spod-dr/experiments/training-loss.png)
-
-P, O1, and O2 denote base training, readout adaptation, and joint optimization. Phase boundaries are 15,001 and 16,501; B3 selects step 18,001. Each panel uses its own loss scale. The training summary gives the first and last recorded losses for each phase.
-
-[Vector figure](assets/spod-dr/experiments/training-loss.svg) · [Training summary](assets/spod-dr/experiment-data/training-summary.csv) · [DEV records](assets/spod-dr/experiment-data/validation.csv) · [Selected checkpoints and thresholds](assets/spod-dr/experiment-data/thresholds.csv) · [CAL results](assets/spod-dr/experiment-data/calibration.csv)
+The [numerical workbook](assets/spod-dr/manuscript-tables.xlsx) includes the five-backbone means and paired intervals. See the tables below for the model-linked results, component ablations, sensitivity analyses, referral errors, training records, and confidence intervals.
 
 ## Result tables
 
@@ -149,4 +77,3 @@ ORDER-DR is adapted from the authors’ code under the shared evaluation protoco
 QWK and AUROC are unitless. The source tables label error rates as percentages and their differences as percentage points. The `Backbone_means` worksheet uses AUROC multiplied by 100. Divide its AUROC values, differences, and interval endpoints by 100 to report them on the manuscript's 0–1 scale.
 
 The [reproduction command](USAGE.md#grading-outputs-and-referral-decisions) generates the cross-tabulations and reference-grade error counts from the saved predictions and fixed CAL thresholds.
-

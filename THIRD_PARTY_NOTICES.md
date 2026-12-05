@@ -21,7 +21,7 @@ preview comes from the repository's cover illustration. The same figure appears
 in manuscript Fig. 1.
 
 ## DDR photographs, annotations, and reference labels
-The fundus photographs and lesion annotations in [Figure 2](docs/assets/spod-dr/figure-2.pdf) and the DDR reference labels in `ci-inputs.zip` originate from the [OIA-DDR dataset](https://github.com/nkicsl/DDR-dataset) by Tao Li et al., [Diagnostic Assessment of Deep Learning Algorithms for Diabetic Retinopathy Screening](https://doi.org/10.1016/j.ins.2019.06.011) (2019). The figure adds crops, model predictions, and Grad-CAM overlays. The DDR material and the adapted figure are distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The fundus photographs and lesion annotations in manuscript Figure 2 and the DDR reference labels in `ci-inputs.zip` originate from the [OIA-DDR dataset](https://github.com/nkicsl/DDR-dataset) by Tao Li et al., [Diagnostic Assessment of Deep Learning Algorithms for Diabetic Retinopathy Screening](https://doi.org/10.1016/j.ins.2019.06.011) (2019). The figure adds crops, model predictions, and Grad-CAM overlays. The DDR material and the adapted figure are distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ## IDRiD and MESSIDOR-2 reference labels
 

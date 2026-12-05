@@ -4,7 +4,7 @@
 
 SPOD-DR combines local and global severity distributions for five-grade diabetic retinopathy classification and referral.
 
-[Quick start](#quick-start) · [Models](#model-downloads) · [Usage and training](docs/USAGE.md) · [Results and figures](docs/RESULTS.md) · [Model card](docs/MODEL_CARD.md)
+[Quick start](#quick-start) · [Models](#model-downloads) · [Usage and training](docs/USAGE.md) · [Results](docs/RESULTS.md) · [Model card](docs/MODEL_CARD.md)
 
 ## Method overview
 
@@ -27,7 +27,7 @@ Five backbones: EfficientNet-B0, EfficientNet-B3, ConvNeXt-Tiny, ResNet-50, and 
 
 All experiments cover the five backbones. The default is `K=6, rho=0.025`.
 
-[Results, figures, and metric definitions](docs/RESULTS.md)
+[Results and metric definitions](docs/RESULTS.md)
 
 ## Quick start
 
@@ -81,7 +81,7 @@ The v1.0.0 archive includes the [original supplementary methods, tables, and fig
 | `checkpoints/` | Model index, policies, and extracted weights |
 | `data/` | Preprocessing code and study membership tables |
 | `results/` | Model-linked result tables and confidence intervals |
-| `docs/` | Usage guide, result gallery, and figure source tables |
+| `docs/` | Usage guide, result tables, and metric definitions |
 | `reproduce/ci/` | Confidence intervals from saved predictions |
 | `tests/` | Interface and implementation tests |
 
@@ -101,4 +101,4 @@ Use the [data preparation guide](docs/USAGE.md#data-preparation) to obtain datas
 
 ## License
 
-Code, documentation, and released SPOD-DR checkpoints use the [MIT License](LICENSE). Third-party material, including the DDR photographs and lesion annotations in Figure 2, retains the licenses described in [Third-party notices](THIRD_PARTY_NOTICES.md).
+Code, documentation, and released SPOD-DR checkpoints use the [MIT License](LICENSE). Third-party material retains the licenses described in [Third-party notices](THIRD_PARTY_NOTICES.md).
