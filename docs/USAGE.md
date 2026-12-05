@@ -194,7 +194,7 @@ Replace `B0` with `B3`, `ConvNeXtTiny`, `ResNet50`, or `SwinTiny` throughout to 
 See the [shared baseline protocol and artifact mapping](NATIVE_BASELINES.md).
 
 ### Native continuation
-A 6,000-step continuation requires a completed base checkpoint with dataset metadata matching the current run. Historical parents lack these fields and are rejected for new continuation. Train a new base checkpoint with the same data and pass it with --parent-checkpoint, repeating the option for evaluation. Current training settings are built into the code; no separate native configuration file is required.
+A 6,000-step continuation requires a completed base checkpoint with dataset metadata matching the current run. Train a new base checkpoint with the same data and pass it with --parent-checkpoint, repeating the option for evaluation. Current training settings are built into the code; no separate native configuration file is required.
 
 During joint optimization, B0 adapts features[4:] plus the classifier; B3 adapts blocks[3:], conv_head, bn2, global_pool, and the classifier. The selected historical baseline checkpoint is at step 21,001 for B0 and step 18,001 for the other four backbones.
 
