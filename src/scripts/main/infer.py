@@ -17,13 +17,21 @@ def run(b,path,roles,dest):
         rr=rows('DEV' if role.startswith('DEV') else role)
         import p4_analysis as evaluation
         dl=torch.utils.data.DataLoader(evaluation._EvalDataset(rr),batch_size=16,shuffle=False,num_workers=6,pin_memory=True,persistent_workers=True,prefetch_factor=3,generator=torch.Generator().manual_seed(812101))
-        chunks=[];mus=[];sigmas=[];start=time.monotonic()
+        chunks = []
+        extra = {}
+        start = time.monotonic()
         with torch.inference_mode():
             for batch in dl:
-                out=m(batch['image'].cuda(non_blocking=True));chunks.append(out['logp'].cpu().numpy());mus.append(out['mu'].cpu().numpy());sigmas.append(out['sigma'].cpu().numpy())
+                out = m(batch['image'].cuda(non_blocking=True))
+                chunks.append(out['logp'].cpu().numpy())
+                for name in ('mu', 'sigma', 'muL', 'muG', 'vL', 'vG', 'wL', 'wG',
+                             'v', 'd_raw', 'd_used', 'local_logp', 'global_logp'):
+                    if name in out:
+                        extra.setdefault(name, []).append(out[name].cpu().numpy())
         del dl;lp=np.concatenate(chunks);assert np.isfinite(lp).all()
         assert np.allclose(np.exp(lp).sum(1),1,atol=2e-6 if ck['phase_name']=='P' else 1e-12,rtol=0)
-        z={'logp':lp,'probabilities':np.exp(lp),'score':logsumexp(lp[:,2:],axis=1)-logsumexp(lp[:,:2],axis=1),'pred':lp.argmax(1),'grade':np.array([int(r['grade']) for r in rr]),'row_index':np.arange(len(rr)),'component_hash':np.array([r['component_hash'] for r in rr]),'image_key':np.array([r.get('image_id',str(i)) for i,r in enumerate(rr)]),'mu':np.concatenate(mus),'sigma':np.concatenate(sigmas)}
+        z={'logp':lp,'probabilities':np.exp(lp),'score':logsumexp(lp[:,2:],axis=1)-logsumexp(lp[:,:2],axis=1),'pred':lp.argmax(1),'grade':np.array([int(r['grade']) for r in rr]),'row_index':np.arange(len(rr)),'component_hash':np.array([r['component_hash'] for r in rr]),'image_key':np.array([r.get('image_id',str(i)) for i,r in enumerate(rr)])}
+        z.update({name: np.concatenate(values) for name, values in extra.items()})
         receipt={'status':'PASS','backbone':b,'role':role,'checkpoint':str(path),'actual_loaded_sha':weight_sha,'forward':len(rr),'seconds':time.monotonic()-start,'global_step':ck['global_step'],'utc':now()}
         if role.startswith('DEV'):
             from selection import dev_metric

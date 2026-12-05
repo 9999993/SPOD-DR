@@ -195,6 +195,9 @@ class Model(nn.Module):
    elif self.b=='DenseNet121':logits=b.forward_head(F.relu(value,inplace=False))
    else:logits=b.forward_head(value)
    return {'logp':torch.log_softmax(logits.double(),1)}
+  if hasattr(self, 'm2_arm'):
+      from m2_readout import readout
+      return readout(self, zl, zg, s3, s4)
   lm,ls=base.local_head(zl);gm,gs=base.global_head(zg);fusion=base.fusion(local_mu=lm,local_sigma=ls,global_mu=gm,global_sigma=gs)
   stable=gaussian_logp(fusion.mean,fusion.std)
   out={'logp':stable,'mu':fusion.mean,'sigma':fusion.std,'aux_cumulative_stage3':self.inner.axis_stage3.cumulative(s3),'aux_cumulative_stage4':self.inner.axis_stage4.cumulative(s4),'contrastive_stage3':s3,'contrastive_stage4':s4}

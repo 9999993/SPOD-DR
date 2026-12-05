@@ -57,6 +57,13 @@ class Parent(pm.Model):
 def parent(b):
     if b=='B0': import b0
     m=Parent(b,'C2',config(b)['parent_seed'],True)
+    execution = read(ROOT/'EXECUTION_CONTRACT.json')
+    arm = execution.get('m2_arm')
+    if execution.get('qualification'):
+        arm = os.environ.get('SPOD_M2_ARM')
+    if arm is not None:
+        from m2_readout import apply_arm
+        apply_arm(m, arm)
     return m
 class Continuation(cm.Model):
     def __init__(self,b,state):

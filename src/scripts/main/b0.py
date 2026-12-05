@@ -41,6 +41,9 @@ def forward_b0(m,x,aux=False):
     with torch.no_grad() if m.phase==1 and not m.parent_new else contextlib.nullcontext():
         s4=bb[5](bb[4](s3));base=m.inner.base
         local=base.local_branch(m.inner.destylize_stage3(s3));zl=base.local_project(local['local_embedding_raw']);zg=base.global_branch(m.inner.destylize_stage4(s4))
+    if hasattr(m, 'm2_arm'):
+        from m2_readout import readout
+        return readout(m, zl, zg, s3, s4)
     lm,ls=base.local_head(zl);gm,gs=base.global_head(zg);fusion=base.fusion(local_mu=lm,local_sigma=ls,global_mu=gm,global_sigma=gs)
     stable=gaussian_logp(fusion.mean,fusion.std)
     out={'logp':stable,'mu':fusion.mean,'sigma':fusion.std,'aux_cumulative_stage3':m.inner.axis_stage3.cumulative(s3),'aux_cumulative_stage4':m.inner.axis_stage4.cumulative(s4),'contrastive_stage3':s3,'contrastive_stage4':s4}

@@ -1,5 +1,6 @@
-"""Inference structures and strict weight loading for the 65 released models."""
+"""Inference structures and strict weight loading for the registered models."""
 import importlib
+import math
 import os
 import sys
 from pathlib import Path
@@ -72,6 +73,22 @@ class Pyramid(nn.Module):
         raise ValueError(self.name)
 
 
+def softmax_average_logp(local_logits, global_logits):
+    local = torch.log_softmax(local_logits.double(), dim=1)
+    global_ = torch.log_softmax(global_logits.double(), dim=1)
+    return torch.logaddexp(local, global_) - math.log(2.0)
+
+
+class ClassificationHead(nn.Module):
+    def __init__(self, original):
+        super().__init__()
+        self.net = original.net
+        self.classifier = nn.Linear(256, 5)
+
+    def forward(self, features):
+        return self.classifier(self.net(features))
+
+
 class MainModel(nn.Module):
     def __init__(self, backbone, *, variant="FULL", query_count=6):
         super().__init__()
@@ -97,6 +114,11 @@ class MainModel(nn.Module):
         self.inner.destylize_stage3 = destyle(c3)
         self.inner.destylize_stage4 = destyle(c4)
         self.gaussian_logp = gaussian
+        if variant == 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE':
+            base.local_head = ClassificationHead(base.local_head)
+            base.global_head = ClassificationHead(base.global_head)
+        elif variant == 'NO_BRANCH_MEAN_DISAGREEMENT':
+            base.fusion.beta = 0.0
         # Mirror ablation/structural.py without importing its training runtime.
         if variant == 'NO_DESTYLE':
             self.inner.destylize_stage3 = nn.Identity()
@@ -117,6 +139,8 @@ class MainModel(nn.Module):
         local = base.local_branch(self.inner.destylize_stage3(s3))
         zl = base.local_project(local['local_embedding_raw'])
         zg = base.global_branch(self.inner.destylize_stage4(s4))
+        if self.variant == 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE':
+            return softmax_average_logp(base.local_head(zl), base.global_head(zg))
         lm, ls = base.local_head(zl)
         gm, gs = base.global_head(zg)
         fused = base.fusion(local_mu=lm, local_sigma=ls, global_mu=gm, global_sigma=gs)
@@ -130,7 +154,7 @@ def build_model(family, backbone, *, variant='FULL', query_count=6):
     if type(query_count) is not int or query_count not in (2, 4, 6, 8, 10):
         raise ValueError('Unsupported local query count')
     if family == 'ablation':
-        if variant not in ('NO_LOCAL', 'NO_DESTYLE', 'NO_SAM') or query_count != 6:
+        if variant not in ('NO_LOCAL', 'NO_DESTYLE', 'NO_SAM', 'NO_CROSS_VIEW_MEAN_CONSISTENCY', 'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE', 'NO_BRANCH_MEAN_DISAGREEMENT') or query_count != 6:
             raise ValueError('Ablation requires one registered variant and the default K=6')
     elif variant != 'FULL' or (family != 'sensitivity' and query_count != 6):
         raise ValueError('Unexpected variant/query count for this family')

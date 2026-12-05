@@ -10,7 +10,12 @@ from data_protocol import (PROTOCOL, prepare, read, write, sha, evaluation_roles
                            require_runtime, validate_prepared, run_root, verify_cache_files)
 
 BACKBONES = ('B0','B3','ConvNeXtTiny','SwinTiny','ResNet50')
-VARIANTS = ('NO_DESTYLE','NO_LOCAL','NO_SAM')
+READOUT_ARMS = {
+    'NO_CROSS_VIEW_MEAN_CONSISTENCY': 'A',
+    'NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE': 'B',
+    'NO_BRANCH_MEAN_DISAGREEMENT': 'C',
+}
+VARIANTS = ('NO_DESTYLE','NO_LOCAL','NO_SAM', *READOUT_ARMS)
 from training_resources import resolve_initialization, inspect_resources, require_resources
 from native_parent import describe_parent
 from native_settings import native_settings_sha256
@@ -24,8 +29,11 @@ def task_plan(family, backbone, variant, rho, queries):
         directory='main'
     elif family == 'ablation':
         if variant not in VARIANTS or rho is not None or queries is not None: raise ValueError('Choose exactly one ablation variant')
-        directory='ablation'
-        env={'SPOD_VARIANT':variant, 'SPOD_OWNER':'B'}; task=f'{backbone}__{variant}'
+        task=f'{backbone}__{variant}'
+        if variant in READOUT_ARMS:
+            directory='main'
+        else:
+            directory='ablation'; env={'SPOD_VARIANT':variant, 'SPOD_OWNER':'B'}
     elif family=='sensitivity':
         if variant is not None or (rho is None)==(queries is None): raise ValueError('Choose either --rho or --queries')
         if rho is not None:
@@ -39,7 +47,10 @@ def task_plan(family, backbone, variant, rho, queries):
         if any(x is not None for x in (variant,rho,queries)): raise ValueError('Native has no SPOD ablations')
         directory=family
     else: raise ValueError('Unknown family')
-    return {'family':family,'backbone':backbone,'task':task,'module_dir':directory,'env':env}
+    plan = {'family':family,'backbone':backbone,'task':task,'module_dir':directory,'env':env}
+    if family == 'ablation' and variant in READOUT_ARMS:
+        plan['m2_arm'] = READOUT_ARMS[variant]
+    return plan
 
 
 def initialize_metadata(root, package, initialization_dir=None):
@@ -68,7 +79,8 @@ def execute(plan, action):
     """Heavy imports happen only after all explicit data-role checks passed."""
     code=Path(__file__).resolve().parent/plan['module_dir']
     root=Path(os.environ['SPOD_RUN_DIR'])
-    tag=plan['backbone'] if plan['family'] in ('main','native','native_base') else plan['task']
+    main_chain = plan['module_dir'] == 'main'
+    tag=plan['backbone'] if main_chain or plan['family'] in ('native','native_base') else plan['task']
     if action=='evaluate' and read(root/'checkpoints'/tag/'DONE.json').get('status')!='PASS':
         raise ValueError('Training must complete before final selection/evaluation')
     sys.path.insert(0,str(code))
@@ -82,10 +94,10 @@ def execute(plan, action):
         return
     runtime=importlib.import_module('runtime')
     infer=importlib.import_module('infer')
-    dest=runtime.ROOT/'predictions'/b if plan['family']=='main' else runtime.preddir(b)
+    dest=runtime.ROOT/'predictions'/b if main_chain else runtime.preddir(b)
     for step in (3000,6000):
         infer.run(b,runtime.taskdir(b)/f'stage_O{step}.pt',[f'DEV_O{step}'],dest)
-    selection=importlib.import_module('controller' if plan['family']=='main' else 'select_task')
+    selection=importlib.import_module('controller' if main_chain else 'select_task')
     selection.choose(b)
     importlib.import_module('finish_chain').finish(b)
 
@@ -145,7 +157,7 @@ def main(argv=None):
     if args.verify_cache:verify_cache_files(root)
     package=Path(__file__).resolve().parents[2]
     initialize_metadata(root,package,args.initialization_dir)
-    config_name=plan['task'] if args.family in ('ablation','sensitivity') else args.backbone
+    config_name=plan['task'] if args.family in ('ablation','sensitivity') and plan['module_dir'] != 'main' else args.backbone
     config=(None if args.family=='native' else package/'configs/native_base.json' if args.family=='native_base'
             else package/'configs'/plan['module_dir']/f'{config_name}.json')
     bind_task(root,plan,config)

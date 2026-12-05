@@ -24,7 +24,7 @@ class SwinReleaseTests(unittest.TestCase):
   self.assertEqual(result["backbones"],["SwinTiny"])
  def test_swin_policies_are_registered(self):
   rows=list(csv.DictReader((ROOT/"checkpoints/models.csv").open(encoding="utf-8-sig")))
-  self.assertEqual(len(rows),65)
+  self.assertEqual(len(rows),80)
   for variant in VARIANTS:
    with self.subTest(variant=variant):
     row=predict.index_row(predict.model_spec("ablation","SwinTiny",variant))

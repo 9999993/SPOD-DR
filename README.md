@@ -21,7 +21,7 @@ Five backbones: EfficientNet-B0, EfficientNet-B3, ConvNeXt-Tiny, ResNet-50, and 
 | Experiment | Checkpoints | Results |
 |---|---:|---|
 | SPOD-DR | 5 | [main.csv](results/main.csv) |
-| Ablation studies | 15 | [ablation.csv](results/ablation.csv) |
+| Ablation studies | 30 | [ablation.csv](results/ablation.csv) |
 | Sensitivity analysis (K and rho) | 40 | [sensitivity.csv](results/sensitivity.csv) |
 | Standard classifier baselines | 5 | [native.csv](results/native.csv) |
 
@@ -31,7 +31,7 @@ All experiments cover the five backbones. The default is `K=6, rho=0.025`.
 
 ## Quick start
 
-The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). Its [corrected manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.json) records release provenance and SHA-256 hashes of the assets. Verify it with [manifest-corrected.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.sha256).
+The model and prediction release is [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). The [corrected manifest](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.json) records release provenance and SHA-256 hashes; verify it with [manifest-corrected.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/manifest-corrected.sha256). SHA-256 values for the additional ablation models are in [models-component-ablation.sha256](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-component-ablation.sha256).
 
 Download the [source code (ZIP)](https://github.com/9999993/SPOD-DR/archive/refs/heads/main.zip) and run the commands below from the extracted directory.
 
@@ -59,6 +59,9 @@ Use `--device cpu` for CPU inference. Select the released model directly with `-
 |---|---|
 | [models-main.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-main.zip) | 5 main models and their policies |
 | [models-ablation.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-ablation.zip) | 15 ablation models and their policies |
+| [models-no-cross-view-mean-consistency.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-no-cross-view-mean-consistency.zip) | Without cross-view mean consistency: five backbones and policies |
+| [models-no-mean-consistency-softmax-average.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-no-mean-consistency-softmax-average.zip) | Without mean consistency and with two-branch softmax averaging: five backbones and policies |
+| [models-no-branch-mean-disagreement.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-no-branch-mean-disagreement.zip) | Without branch-mean disagreement: five backbones and policies |
 | [models-sensitivity-k.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-k.zip) | 20 query-count sensitivity models across all five backbones, with policies |
 | [models-sensitivity-rho.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-rho.zip) | 20 rho sensitivity models across all five backbones, with policies |
 | [models-baseline.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline.zip) | 5 standard classifier baselines and policies; see [baseline documentation](docs/NATIVE_BASELINES.md) |
