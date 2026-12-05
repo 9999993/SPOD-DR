@@ -9,4 +9,4 @@ jobs:
       - uses: actions/checkout@v7
       - name: Find references
         run: |
-          rg -n "configs/native|config_file|configs.*native|native.*config" src/scripts tests docs README.md checkpoints/models.csv --glob '!src/scripts/main/vendor/**' || true
+          grep -RInE "configs/native|config_file|configs.*native|native.*config" src/scripts/native src/scripts/*.py tests docs README.md checkpoints/models.csv || true
