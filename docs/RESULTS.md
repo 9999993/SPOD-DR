@@ -6,16 +6,29 @@ QWK measures ordinal grading agreement; AUROC measures referral discrimination. 
 
 The [numerical workbook](assets/spod-dr/manuscript-tables.xlsx) includes the five-backbone means and paired intervals. See the tables below for the model-linked results, component ablations, sensitivity analyses, referral errors, training records, and confidence intervals.
 
+## Ablation studies
+
+[Complete five-backbone ablation results](../results/ablation.csv) · [Original component ablation table](assets/spod-dr/experiment-data/ablation.csv)
+
+FULL, NO_DESTYLE, NO_LOCAL, and NO_SAM cover five backbones and three cohorts (60 rows). Each configuration has its own selected checkpoint and CAL threshold. NO_LOCAL removes the local branch, its auxiliary supervision, and local–global fusion.
+
+Three additional settings examine the mean-consistency and fusion components: `NO_CROSS_VIEW_MEAN_CONSISTENCY` removes cross-view mean consistency; `NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE` removes the same consistency term and averages the two branches' softmax outputs; `NO_BRANCH_MEAN_DISAGREEMENT` removes the branch-mean disagreement term from the fused variance.
+
+[Settings and source identifiers](../results/readout_settings.csv) · [Selected steps and EyePACS thresholds](../results/ablation_selection.csv) · [Comparison of the two readouts without mean consistency](../results/readout_comparison.csv). The source commit for the additional settings is `397c91f33ae6b2a113bd33417eab4b86aeb3db40`.
+
+In the result table, `delta_qwk_vs_full` and `delta_auroc_vs_full` are the configuration minus the same-backbone FULL model; `delta_fpr_pp_vs_full` and `delta_fnr_pp_vs_full` use the same direction in percentage points. The readout comparison subtracts the Gaussian readout setting from the softmax-average setting. `grading_nll` and `grading_brier` are five-class grading metrics; `grading_ece_15bin` uses maximum class confidence and 15 equal-width bins. The existing `brier` and `ece` fields report binary referral metrics.
+
+
 ## Result tables
 
 | File | Rows | Contents |
 |---|---:|---|
 | [main.csv](../results/main.csv) | 15 | Five main models across three cohorts |
-| [ablation.csv](../results/ablation.csv) | 60 | FULL and three ablations for five backbones |
+| [ablation.csv](../results/ablation.csv) | 105 | FULL and six ablations across five backbones and three cohorts |
 | [sensitivity.csv](../results/sensitivity.csv) | 135 | K and rho settings for five backbones |
 | [native.csv](../results/native.csv) | 15 | Five classifier baselines across three cohorts |
 
-`release_artifact_id` connects these rows to the [model index](../checkpoints/models.csv). FULL/default rows reuse main-model results.
+For released models, `release_artifact_id` connects rows to the [model index](../checkpoints/models.csv). FULL/default rows reuse main-model results.
 
 ## Referral threshold fields
 
