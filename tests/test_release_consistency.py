@@ -1,6 +1,6 @@
 """Check source-tree model/policy mappings and exact manifest overlap.
 
-These checks do not load weights or prove historical training provenance.
+
 """
 import csv
 import hashlib
