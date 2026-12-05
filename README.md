@@ -61,7 +61,7 @@ Use `--device cpu` for CPU inference. Outputs include grade predictions and refe
 | [models-ablation.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-ablation.zip) | 15 ablation models and their policies |
 | [models-sensitivity-k.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-k.zip) | 20 query-count sensitivity models across all five backbones, with policies |
 | [models-sensitivity-rho.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-sensitivity-rho.zip) | 20 rho sensitivity models across all five backbones, with policies |
-| [models-baseline.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline.zip) | 5 standard classifier baselines matching the paper and their policies |
+| [models-baseline.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline.zip) | 5 standard classifier baselines and policies; see [configuration provenance](docs/NATIVE_BASELINES.md#historical-configuration-provenance) |
 | [models-baseline-parents.zip](https://github.com/9999993/SPOD-DR/releases/download/v1.0.0/models-baseline-parents.zip) | 5 historical parent checkpoints; lack dataset identity and cannot be used for new continuation |
 
 The [model index](checkpoints/models.csv) maps each final weight to its configuration, POLICY, and results. To build a parent checkpoint, use the [baseline base-training entry](docs/USAGE.md#classifier-baseline-training) with [public initialization](docs/USAGE.md#public-initialization).
