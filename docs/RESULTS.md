@@ -14,6 +14,12 @@ FULL, NO_DESTYLE, NO_LOCAL, and NO_SAM cover five backbones and three cohorts (6
 
 Three additional settings examine the mean-consistency and fusion components: `NO_CROSS_VIEW_MEAN_CONSISTENCY` removes cross-view mean consistency; `NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE` removes the same consistency term and averages the two branches' softmax outputs; `NO_BRANCH_MEAN_DISAGREEMENT` removes the branch-mean disagreement term from the fused variance.
 
+Download the corresponding model archive from [Model downloads](../README.md#model-downloads), extract `checkpoints/` into the repository root, and select the backbone and variant in the existing inference entry:
+
+```bash
+python src/scripts/release_predict.py --family ablation --backbone B0 --variant NO_CROSS_VIEW_MEAN_CONSISTENCY --inputs local-data/inputs.json --output runs/ablation-predictions --device cpu
+```
+
 [Settings and source identifiers](../results/readout_settings.csv) · [Selected steps and EyePACS thresholds](../results/ablation_selection.csv) · [Comparison of the two readouts without mean consistency](../results/readout_comparison.csv). The source commit for the additional settings is `397c91f33ae6b2a113bd33417eab4b86aeb3db40`.
 
 In the result table, `delta_qwk_vs_full` and `delta_auroc_vs_full` are the configuration minus the same-backbone FULL model; `delta_fpr_pp_vs_full` and `delta_fnr_pp_vs_full` use the same direction in percentage points. The readout comparison subtracts the Gaussian readout setting from the softmax-average setting. `grading_nll` and `grading_brier` are five-class grading metrics; `grading_ece_15bin` uses maximum class confidence and 15 equal-width bins. The existing `brier` and `ece` fields report binary referral metrics.
