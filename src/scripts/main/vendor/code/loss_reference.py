@@ -27,6 +27,7 @@ def loss_parts(
     raw_ordinal_loss: torch.Tensor,
     raw_style_loss: torch.Tensor,
     parent_clean_logp: Optional[torch.Tensor] = None,
+    *, mean_weight: float = 0.1,
 ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, torch.Tensor]]:
     """Return (main_loss, auxiliary_loss, log_terms).
 
@@ -48,7 +49,7 @@ def loss_parts(
     sym_kl = 0.5 * ((lc.exp() * (lc-la)).sum(1).mean() + (la.exp() * (la-lc)).sum(1).mean())
     mu_cons = (clean_mu.to(torch.float64)-gamma_mu.to(torch.float64)).abs().mean()
     os_loss = 0.2*raw_ordinal_loss.to(torch.float64) + 0.1*raw_style_loss.to(torch.float64)
-    view_loss = 0.2*sym_kl + 0.1*mu_cons
+    view_loss = 0.2*sym_kl + mean_weight*mu_cons
     parent_ce = lc.new_zeros(())
     uniform_ce = -lc.mean(1).mean()
     if arm == "VSUP":

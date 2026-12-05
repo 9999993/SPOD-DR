@@ -70,12 +70,12 @@ if not records:
 
 ### Model selection and prediction
 
-Backbone identifiers are `B0`, `B3`, `ConvNeXtTiny`, `ResNet50`, and `SwinTiny`. Main, ablation and sensitivity settings are in `configs/<family>/`; native training settings are built into the code; inference selects weights and their fixed POLICY through [models.csv](../checkpoints/models.csv).
+Backbone identifiers are `B0`, `B3`, `ConvNeXtTiny`, `ResNet50`, and `SwinTiny`. Main, structural-ablation and sensitivity settings are in `configs/<family>/`; the three readout ablations use the corresponding `configs/main/<backbone>.json` and the settings in [readout_settings.csv](../results/readout_settings.csv). Native training settings are built into the code; inference selects weights and their fixed POLICY through [models.csv](../checkpoints/models.csv).
 
 | Family | Additional options | Coverage |
 |---|---|---|
 | `main` | None; default K=6, rho=0.025 | Five backbones |
-| `ablation` | `--variant NO_LOCAL`, `NO_DESTYLE`, or `NO_SAM` | Five backbones |
+| `ablation` | `--variant NO_LOCAL`, `NO_DESTYLE`, `NO_SAM`, `NO_CROSS_VIEW_MEAN_CONSISTENCY`, `NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE`, or `NO_BRANCH_MEAN_DISAGREEMENT` | Five backbones |
 | `sensitivity` | `--queries` 2, 4, 8, or 10; or `--rho` 0.00625, 0.0125, 0.05, or 0.1 | Five backbones |
 | `native` | None | Five standard classifier baselines |
 
@@ -168,6 +168,15 @@ python src/scripts/training.py prepare --data-config local-configs/dataset.json 
 python src/scripts/training.py train --data-config local-configs/dataset.json --runs runs/experiments --family main --backbone B0
 python src/scripts/training.py evaluate --data-config local-configs/dataset.json --runs runs/experiments --family main --backbone B0
 ```
+
+For the additional ablations, use the same training and evaluation commands with `--family ablation --variant <variant>`. Each variant has its own run directory and retains the backbone's main configuration. For example:
+
+```bash
+python src/scripts/training.py train --data-config local-configs/dataset.json --runs runs/experiments --family ablation --backbone B0 --variant NO_CROSS_VIEW_MEAN_CONSISTENCY
+python src/scripts/training.py evaluate --data-config local-configs/dataset.json --runs runs/experiments --family ablation --backbone B0 --variant NO_CROSS_VIEW_MEAN_CONSISTENCY
+```
+
+`NO_CROSS_VIEW_MEAN_CONSISTENCY` removes the cross-view mean term in both training stages. `NO_MEAN_CONSISTENCY_SOFTMAX_AVERAGE` uses independent five-class heads and averages their probabilities. `NO_BRANCH_MEAN_DISAGREEMENT` sets the fusion disagreement coefficient to zero while retaining inverse-variance fusion.
 
 `prepare` validates and assembles inputs; add `--verify-cache` to inspect cache contents. Training also performs preparation. `evaluate` uses a completed run: DEV selects a checkpoint, CAL fits its referral threshold, and evaluation cohorts supply final metrics. For a resource check, use `python src/scripts/training.py check --family main --backbone B0` with the same family, backbone, and initialization options. `prepare` and `check` use only the Python standard library.
 

@@ -93,7 +93,7 @@ def step(m,o,batch,local,counts,probe=False,rows=None):
   counts['training_forward']+=len(x);a=m(x);counts['training_forward']+=len(x);b=m(aux,aux=True)
   main,other,parts=losses(m,a,b,y,batch['source'],p4);total=main+other
   if not torch.isfinite(total):raise FloatingPointError('nonfinite data objective')
-  if observe and probe:numeric=numeric_observation(m,a,y,batch['source'])
+  if observe and probe and getattr(m, 'm2_arm', None) != 'B':numeric=numeric_observation(m,a,y,batch['source'])
   if m.phase==2 and m.arm in ('SGF','MGF'):
    from gradient_routes import backward_route
    log=backward_route(main,other,m,a,y,probe or local in (1501,3000,6000))
