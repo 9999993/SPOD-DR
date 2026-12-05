@@ -2,7 +2,7 @@
 
 Use the [current source checkout](https://github.com/9999993/SPOD-DR/archive/refs/heads/main.zip) with the model and prediction archives from [v1.0.0](https://github.com/9999993/SPOD-DR/releases/tag/v1.0.0). On Windows, use a short extraction path such as `C:\src\SPOD-DR`.
 
-Run commands from the repository root. See [model downloads](../README.md#model-downloads) for weights and [results](RESULTS.md) for figures and statistical definitions.
+Run commands from the repository root. See [model downloads](../README.md#model-downloads) for weights and [results](RESULTS.md) for result tables and statistical definitions.
 
 [Inference](#inference) · [Data preparation](#data-preparation) · [Training](#training) · [Confidence intervals](#confidence-intervals)
 
